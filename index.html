@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AI School Advisor - Chọn trường THPT Hà Nội thông minh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f9ff 0%, #e9f2fa 100%);
+            color: #1a2c3e;
+            min-height: 100vh;
+        }
+
+        /* App Layout */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header & Auth Bar */
+        .auth-bar {
+            background: white;
+            border-radius: 20px;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e6f5c, #289672);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .auth-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* Tabs Navigation */
+        .tabs-nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5a6e7c;
+        }
+
+        .tab-btn.active {
+            background: #289672;
+            color: white;
+            box-shadow: 0 4px 12px rgba(40,150,114,0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e6f4ef;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & UI Components */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #289672;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid #289672;
+            color: #289672;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .school-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .school-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .school-item:hover {
+            background: #eef2ff;
+            transform: scale(1.02);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            background: #289672;
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        /* Chat */
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 1rem;
+            background: #fafcfd;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 16px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background: #289672;
+            color: white;
+            margin-left: auto;
+        }
+
+        .bot-message {
+            background: #eef2ff;
+            color: #1a2c3e;
+        }
+
+        /* Tasks */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .task-check {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tabs-nav {
+                border-radius: 20px;
+                justify-content: center;
+            }
+            .tab-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+            .auth-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Auth Bar -->
+    <div class="auth-bar" id="authBar">
+        <div class="logo">
+            <i class="fas fa-robot"></i> AI School Advisor
+        </div>
+        <div id="authSection"></div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-nav" id="tabsNav" style="display: none;">
+        <button class="tab-btn" data-tab="home"><i class="fas fa-home"></i> Home</button>
+        <button class="tab-btn" data-tab="test"><i class="fas fa-clipboard-list"></i> Test</button>
+        <button class="tab-btn" data-tab="result"><i class="fas fa-chart-line"></i> Kết quả</button>
+        <button class="tab-btn" data-tab="chat"><i class="fas fa-comments"></i> Chat AI</button>
+        <button class="tab-btn" data-tab="schools"><i class="fas fa-school"></i> Trường học</button>
+        <button class="tab-btn" data-tab="planner"><i class="fas fa-calendar-alt"></i> Kế hoạch</button>
+        <button class="tab-btn" data-tab="history"><i class="fas fa-history"></i> Lịch sử</button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div id="homeTab" class="tab-content"><div class="card"><h2><i class="fas fa-graduation-cap"></i> Chào mừng đến với AI School Advisor</h2><p>Hệ thống tư vấn chọn trường THPT thông minh tại Hà Nội. Đăng nhập để bắt đầu hành trình chinh phục ngôi trường mơ ước!</p><button class="btn-primary" onclick="document.querySelector('[data-tab=\'test\']').click()"><i class="fas fa-play"></i> Bắt đầu khảo sát ngay</button></div></div>
+    <div id="testTab" class="tab-content"></div>
+    <div id="resultTab" class="tab-content"></div>
+    <div id="chatTab" class="tab-content"></div>
+    <div id="schoolsTab" class="tab-content"></div>
+    <div id="plannerTab" class="tab-content"></div>
+    <div id="historyTab" class="tab-content"></div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal"><div class="modal-content" id="modalContent"></div></div>
+
+<script>
+    // ==================== DATA LAYER ====================
+    const SCHOOLS = [
+        { id: 1, name: "THPT Chuyên Hà Nội - Amsterdam", zone: "Cầu Giấy", benchmark: 26.8, env: "năng động", pressure: "cao", description: "Trường chuyên hàng đầu, môi trường học thuật mạnh, nhiều CLB", fitFor: "Học sinh giỏi, thích thử thách" },
+        { id: 2, name: "THPT Chu Văn An", zone: "Tây Hồ", benchmark: 26.0, env: "kỷ luật", pressure: "cao", description: "Truyền thống, kỷ luật, chất lượng đào tạo xuất sắc", fitFor: "Học sinh chăm chỉ, yêu thích nề nếp" },
+        { id: 3, name: "THPT Chuyên Nguyễn Huệ", zone: "Hà Đông", benchmark: 26.2, env: "năng động", pressure: "cao", description: "Chuyên sâu, hoạt động ngoại khóa phong phú", fitFor: "Học sinh có năng khiếu đặc thù" },
+        { id: 4, name: "THPT Sơn Tây", zone: "Ngoại thành", benchmark: 24.5, env: "truyền thống", pressure: "vừa", description: "Uy tín khu vực, môi trường ổn định", fitFor: "Học sinh khu vực phía Tây" },
+        { id: 5, name: "THPT Kim Liên", zone: "Đống Đa", benchmark: 25.5, env: "học thuật", pressure: "vừa", description: "Chất lượng cao, học sinh đồng đều", fitFor: "Học sinh khá giỏi" },
+        { id: 6, name: "THPT Yên Hòa", zone: "Cầu Giấy", benchmark: 25.0, env: "năng động", pressure: "vừa", description: "CLB đa dạng, thân thiện", fitFor: "Học sinh năng động, yêu thích hoạt động" },
+        { id: 7, name: "THPT Phan Đình Phùng", zone: "Ba Đình", benchmark: 25.25, env: "kỷ luật", pressure: "cao", description: "Cơ sở đẹp, truyền thống lâu đời", fitFor: "Học sinh có ý chí phấn đấu" },
+        { id: 8, name: "THPT Việt Đức", zone: "Hoàn Kiếm", benchmark: 25.25, env: "truyền thống", pressure: "vừa", description: "Bề dày lịch sử, nề nếp tốt", fitFor: "Học sinh yêu thích trường truyền thống" },
+        { id: 9, name: "THPT Lê Quý Đôn - Hà Đông", zone: "Hà Đông", benchmark: 24.3, env: "thân thiện", pressure: "vừa", description: "Ổn định, môi trường gần gũi", fitFor: "Học sinh trung bình khá" },
+        { id: 10, name: "THPT Nguyễn Gia Thiều", zone: "Long Biên", benchmark: 24.2, env: "năng động", pressure: "vừa", description: "Cơ sở mới, nhiều hoạt động", fitFor: "Học sinh khu vực Long Biên" },
+        { id: 11, name: "THPT Trần Phú - Hoàn Kiếm", zone: "Hoàn Kiếm", benchmark: 24.0, env: "kỷ luật", pressure: "vừa", description: "Truyền thống, áp lực học vừa phải", fitFor: "Học sinh chăm chỉ" },
+        { id: 12, name: "THPT Đống Đa", zone: "Đống Đa", benchmark: 22.8, env: "thân thiện", pressure: "thấp", description: "Thoải mái, ít áp lực", fitFor: "Học sinh muốn môi trường nhẹ nhàng" },
+        { id: 13, name: "THPT Trần Hưng Đạo", zone: "Thanh Xuân", benchmark: 22.3, env: "thân thiện", pressure: "thấp", description: "Phù hợp học lực trung bình khá", fitFor: "Học sinh vừa sức" },
+        { id: 14, name: "THPT Nguyễn Trãi - Ba Đình", zone: "Ba Đình", benchmark: 21.5, env: "thân thiện", pressure: "thấp", description: "Ổn định, cộng đồng tốt", fitFor: "Học sinh căn bản" },
+        { id: 15, name: "THPT Tân Lập", zone: "Ngoại thành", benchmark: 20.8, env: "yên tĩnh", pressure: "thấp", description: "Dễ đỗ, môi trường yên tĩnh", fitFor: "Học sinh xa trung tâm" },
+        { id: 16, name: "THPT Hoàng Văn Thụ", zone: "Hà Đông", benchmark: 21.2, env: "thân thiện", pressure: "thấp", description: "Cơ sở vật chất đủ, dễ vào", fitFor: "Học sinh học lực trung bình" }
+    ];
+
+    // ==================== STATE MANAGER ====================
+    let usersDB = JSON.parse(localStorage.getItem('users_db')) || {};
+    let currentUser = JSON.parse(localStorage.getItem('current_user')) || null;
+
+    function saveData() {
+        localStorage.setItem('users_db', JSON.stringify(usersDB));
+        localStorage.setItem('current_user', JSON.stringify(currentUser));
+    }
+
+    // ==================== AUTH SYSTEM ====================
+    function hashPassword(pwd) {
+        let hash = 0;
+        for (let i = 0; i < pwd.length; i++) {
+            hash = ((hash << 5) - hash) + pwd.charCodeAt(i);
+            hash |= 0;
+        }
+        return hash.toString();
+    }
+
+    function renderAuth() {
+        const authSection = document.getElementById('authSection');
+        if (!currentUser) {
+            authSection.innerHTML = `
+                <input type="text" id="loginUsername" placeholder="Tên đăng nhập" style="padding:8px; border-radius:20px; border:1px solid #ccc;">
+                <input type="password" id="loginPassword" placeholder="Mật khẩu" style="padding:8px; border-radius:20px; border:1px solid #ccc;">
+                <button class="btn-primary" onclick="login()">Đăng nhập</button>
+                <button class="btn-secondary" onclick="register()">Đăng ký</button>
+            `;
+            document.getElementById('tabsNav').style.display = 'none';
+        } else {
+            authSection.innerHTML = `
+                <span><i class="fas fa-user"></i> ${currentUser.username}</span>
+                <button class="btn-secondary" onclick="logout()">Đăng xuất</button>
+            `;
+            document.getElementById('tabsNav').style.display = 'flex';
+            if (!currentUser.profile) initUserProfile();
+            renderCurrentTab();
+        }
+    }
+
+    function login() {
+        const username = document.getElementById('loginUsername')?.value;
+        const password = document.getElementById('loginPassword')?.value;
+        if (!username || !password) return alert('Nhập đầy đủ thông tin');
+        const hashed = hashPassword(password);
+        if (usersDB[username] && usersDB[username].password === hashed) {
+            currentUser = usersDB[username];
+            saveData();
+            renderAuth();
+        } else alert('Sai tài khoản hoặc mật khẩu');
+    }
+
+    function register() {
+        const username = document.getElementById('loginUsername')?.value;
+        const password = document.getElementById('loginPassword')?.value;
+        if (!username || !password) return alert('Nhập đầy đủ');
+        if (usersDB[username]) return alert('Tên đã tồn tại');
+        usersDB[username] = {
+            username,
+            password: hashPassword(password),
+            profile: null,
+            history: { surveys: [], chats: [], viewedSchools: [] },
+            studyPlans: [],
+            activePlan: null
+        };
+        currentUser = usersDB[username];
+        saveData();
+        renderAuth();
+    }
+
+    function logout() {
+        currentUser = null;
+        saveData();
+        renderAuth();
+    }
+
+    function initUserProfile() {
+        if (!currentUser.profile) {
+            currentUser.profile = { academic: null, predictScore: null, environment: null, pressure: null, zone: null, goal: null, activities: null };
+            saveData();
+        }
+        if (!currentUser.history) currentUser.history = { surveys: [], chats: [], viewedSchools: [] };
+        if (!currentUser.studyPlans) currentUser.studyPlans = [];
+        saveData();
+    }
+
+    // ==================== AI ENGINE ====================
+    function calculateMatchScore(profile, school) {
+        if (!profile.academic) return 50;
+        let score = 0;
+        const academicMap = { "dưới 6.5": 1, "6.5-7.5": 2, "7.5-8.5": 3, "8.5-9.0": 4, "trên 9.0": 5 };
+        const academicVal = academicMap[profile.academic] || 2;
+        const schoolBench = school.benchmark;
+        const predictVal = profile.predictScore ? parseFloat(profile.predictScore) : 22;
+        
+        score += Math.min(25, (academicVal * 5) + (predictVal >= schoolBench ? 15 : predictVal >= schoolBench-2 ? 8 : 0));
+        if (profile.environment === school.env) score += 15;
+        if (profile.pressure === "thấp" && school.pressure === "thấp") score += 10;
+        if (profile.pressure === "cao" && school.pressure === "cao") score += 5;
+        if (profile.zone === school.zone) score += 10;
+        if (profile.goal === "top" && school.benchmark > 25) score += 10;
+        if (profile.activities === "thích" && school.env === "năng động") score += 10;
+        
+        return Math.min(100, Math.max(0, score));
+    }
+
+    function getRecommendations(profile) {
+        if (!profile.academic) return { best: [], consider: [], challenge: [] };
+        const scored = SCHOOLS.map(s => ({ ...s, score: calculateMatchScore(profile, s) }));
+        scored.sort((a,b) => b.score - a.score);
+        return {
+            best: scored.filter(s => s.score >= 80).slice(0,3),
+            consider: scored.filter(s => s.score >= 60 && s.score < 80).slice(0,3),
+            challenge: scored.filter(s => s.score < 60).slice(0,2)
+        };
+    }
+
+    // ==================== SURVEY SYSTEM ====================
+    let surveyAnswers = {};
+    let surveyStep = 0;
+    const surveyQuestions = [
+        { key: "academic", text: "Học lực hiện tại?", options: ["dưới 6.5", "6.5-7.5", "7.5-8.5", "8.5-9.0", "trên 9.0"] },
+        { key: "predictScore", text: "Điểm thi dự kiến?", options: ["dưới 20", "20-22", "22-24", "24-26", "trên 26"] },
+        { key: "environment", text: "Môi trường thích?", options: ["năng động", "kỷ luật", "thân thiện", "truyền thống"] },
+        { key: "pressure", text: "Chịu áp lực?", options: ["cao", "vừa", "thấp"] },
+        { key: "zone", text: "Khu vực ưu tiên?", options: SCHOOLS.map(s => s.zone).filter((v,i,a)=>a.indexOf(v)===i) },
+        { key: "goal", text: "Mục tiêu?", options: ["top", "ổn định", "dễ đỗ"] },
+        { key: "activities", text: "Thích ngoại khóa?", options: ["thích", "bình thường", "không"] }
+    ];
+
+    function renderSurvey() {
+        const container = document.getElementById('testTab');
+        if (!container) return;
+        if (surveyStep >= surveyQuestions.length) {
+            finishSurvey();
+            return;
+        }
+        const q = surveyQuestions[surveyStep];
+        const progress = ((surveyStep) / surveyQuestions.length) * 100;
+        container.innerHTML = `
+            <div class="card">
+                <h3><i class="fas fa-clipboard-list"></i> Khảo sát chọn trường (${surveyStep+1}/${surveyQuestions.length})</h3>
+                <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+                <p style="font-size:1.2rem; margin:1rem 0"><strong>${q.text}</strong></p>
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                    ${q.options.map(opt => `<button class="btn-secondary" onclick="selectSurveyAnswer('${opt}')">${opt}</button>`).join('')}
+                </div>
+                <div style="margin-top:1rem;"><button class="btn-primary" onclick="surveyPrev()" ${surveyStep===0?'disabled':''}>Trước</button></div>
+            </div>
+        `;
+    }
+
+    window.selectSurveyAnswer = (ans) => {
+        const q = surveyQuestions[surveyStep];
+        surveyAnswers[q.key] = ans;
+        surveyStep++;
+        renderSurvey();
+    };
+
+    window.surveyPrev = () => {
+        if (surveyStep > 0) surveyStep--;
+        renderSurvey();
+    };
+
+    function finishSurvey() {
+        currentUser.profile = surveyAnswers;
+        currentUser.history.surveys.push({ date: new Date().toISOString(), answers: {...surveyAnswers} });
+        saveData();
+        alert('Khảo sát hoàn tất! Hãy xem kết quả tư vấn.');
+        document.querySelector('[data-tab="result"]').click();
+    }
+
+    // ==================== RESULT RENDER ====================
+    function renderResult() {
+        const container = document.getElementById('resultTab');
+        if (!currentUser.profile || !currentUser.profile.academic) {
+            container.innerHTML = `<div class="card"><p>Bạn chưa làm khảo sát. Hãy vào tab Test để bắt đầu.</p></div>`;
+            return;
+        }
+        const rec = getRecommendations(currentUser.profile);
+        container.innerHTML = `
+            <div class="card"><h2><i class="fas fa-chart-line"></i> Kết quả tư vấn cá nhân</h2>
+            <p><strong>Học lực:</strong> ${currentUser.profile.academic} | <strong>Môi trường yêu thích:</strong> ${currentUser.profile.environment}</p>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+            </div>
+            <div class="card"><h3>🎯 Phù hợp nhất</h3><div class="school-grid">${rec.best.map(s => renderSchoolCard(s, true)).join('')}</div></div>
+            <div class="card"><h3>⚖️ Nên cân nhắc</h3><div class="school-grid">${rec.consider.map(s => renderSchoolCard(s, true)).join('')}</div></div>
+            <div class="card"><h3>🚀 Thử sức (cần nỗ lực)</h3><div class="school-grid">${rec.challenge.map(s => renderSchoolCard(s, true)).join('')}</div></div>
+            <div class="card"><i class="fas fa-info-circle"></i> <em>Điểm chuẩn chỉ tham khảo, hãy cập nhật thông tin mới nhất từ Sở GD&ĐT Hà Nội.</em></div>
+        `;
+    }
+
+    function renderSchoolCard(school, clickable = true) {
+        return `<div class="school-item" onclick="${clickable ? `showSchoolDetail(${school.id})` : ''}">
+            <strong>${school.name}</strong><br>
+            📍 ${school.zone} | 🎯 ${school.benchmark} điểm<br>
+            🌟 ${school.env} | 💪 ${school.pressure}<br>
+            <small>${school.description.substring(0,80)}</small>
+        </div>`;
+    }
+
+    window.showSchoolDetail = (id) => {
+        const school = SCHOOLS.find(s => s.id === id);
+        if (!school) return;
+        if (currentUser) {
+            currentUser.history.viewedSchools.push({ id: school.id, name: school.name, time: new Date().toISOString() });
+            saveData();
+        }
+        document.getElementById('modalContent').innerHTML = `
+            <h3>${school.name}</h3>
+            <p><strong>Khu vực:</strong> ${school.zone}</p>
+            <p><strong>Điểm chuẩn TK:</strong> ${school.benchmark}</p>
+            <p><strong>Môi trường:</strong> ${school.env}</p>
+            <p><strong>Áp lực:</strong> ${school.pressure}</p>
+            <p><strong>Mô tả:</strong> ${school.description}</p>
+            <p><strong>Phù hợp với:</strong> ${school.fitFor}</p>
+            <button class="btn-primary" onclick="closeModal()">Đóng</button>
+        `;
+        document.getElementById('modal').style.display = 'flex';
+    };
+
+    window.closeModal = () => document.getElementById('modal').style.display = 'none';
+
+    // ==================== CHATBOT ====================
+    function renderChat() {
+        if (!currentUser) return;
+        const container = document.getElementById('chatTab');
+        container.innerHTML = `
+            <div class="card">
+                <h3><i class="fas fa-robot"></i> Trợ lý AI tư vấn trường học</h3>
+                <div class="chat-container" id="chatMessages"></div>
+                <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                    <input type="text" id="chatInput" placeholder="Hỏi tôi về trường, điểm chuẩn, khu vực..." style="flex:1; padding:12px; border-radius:40px; border:1px solid #ccc;">
+                    <button class="btn-primary" onclick="sendChat()">Gửi</button>
+                </div>
+            </div>
+        `;
+        loadChatHistory();
+    }
+
+    function loadChatHistory() {
+        const msgsDiv = document.getElementById('chatMessages');
+        if (!msgsDiv) return;
+        const chats = currentUser.history.chats || [];
+        msgsDiv.innerHTML = chats.map(msg => `<div class="chat-message ${msg.sender === 'user' ? 'user-message' : 'bot-message'}">${msg.text}</div>`).join('');
+        msgsDiv.scrollTop = msgsDiv.scrollHeight;
+    }
+
+    window.sendChat = () => {
+        const input = document.getElementById('chatInput');
+        const question = input.value.trim();
+        if (!question) return;
+        currentUser.history.chats.push({ sender: 'user', text: question, time: new Date().toISOString() });
+        saveData();
+        const answer = getBotAnswer(question);
+        currentUser.history.chats.push({ sender: 'bot', text: answer, time: new Date().toISOString() });
+        saveData();
+        loadChatHistory();
+        input.value = '';
+    };
+
+    function getBotAnswer(q) {
+        q = q.toLowerCase();
+        if (q.includes('điểm chuẩn') || q.includes('bao nhiêu điểm')) {
+            const schoolMatch = SCHOOLS.find(s => q.includes(s.name.toLowerCase()));
+            if (schoolMatch) return `${schoolMatch.name} có điểm chuẩn tham khảo khoảng ${schoolMatch.benchmark} điểm. Hãy theo dõi thông tin chính thức.`;
+            return `Điểm chuẩn các trường dao động từ 20-27 điểm. Bạn muốn hỏi trường cụ thể nào?`;
+        }
+        if (q.includes('phù hợp') || q.includes('nên chọn')) {
+            if (currentUser.profile?.academic) {
+                const rec = getRecommendations(currentUser.profile);
+                return `Dựa trên profile của bạn, trường phù hợp nhất là ${rec.best[0]?.name || 'chưa xác định'}. Bạn có thể xem chi tiết ở tab Kết quả.`;
+            }
+            return `Hãy làm khảo sát trước để tôi tư vấn chính xác hơn nhé!`;
+        }
+        if (q.includes('khu vực')) {
+            return `Các khu vực: Trung tâm, Cầu Giấy, Hà Đông, Long Biên, Tây Hồ, Ngoại thành. Bạn thích khu vực nào?`;
+        }
+        return `Mình có thể giúp bạn về điểm chuẩn, môi trường trường, và gợi ý phù hợp. Hãy thử hỏi "điểm chuẩn Amsterdam" hoặc "trường phù hợp với học lực khá" nhé!`;
+    }
+
+    // ==================== STUDY PLANNER ====================
+    function renderPlanner() {
+        const container = document.getElementById('plannerTab');
+        if (!currentUser.studyPlans) currentUser.studyPlans = [];
+        container.innerHTML = `
+            <div class="card"><h3><i class="fas fa-calendar-plus"></i> Kế hoạch học tập</h3>
+            <button class="btn-primary" onclick="createNewPlan()">+ Tạo kế hoạch mới</button>
+            <div id="plansList"></div></div>
+        `;
+        renderPlansList();
+    }
+
+    function renderPlansList() {
+        const plansDiv = document.getElementById('plansList');
+        if (!plansDiv) return;
+        const plans = currentUser.studyPlans || [];
+        if (plans.length === 0) { plansDiv.innerHTML = '<p>Chưa có kế hoạch nào. Hãy tạo mới!</p>'; return; }
+        plansDiv.innerHTML = plans.map((plan, idx) => `
+            <div class="card" style="margin-top:1rem">
+                <h4>📘 ${plan.name}</h4>
+                <p>🎯 Trường mục tiêu: ${plan.targetSchool} | Điểm mục tiêu: ${plan.targetScore}</p>
+                <p>📅 Thời gian: ${plan.duration} tuần | Tiến độ: ${plan.progress || 0}%</p>
+                <div class="progress-bar"><div class="progress-fill" style="width:${plan.progress || 0}%"></div></div>
+                <button class="btn-secondary" onclick="viewPlanDetail(${idx})">Xem chi tiết</button>
+                <button class="btn-danger" onclick="deletePlan(${idx})">Xóa</button>
+            </div>
+        `).join('');
+    }
+
+    window.createNewPlan = () => {
+        const name = prompt('Tên kế hoạch:');
+        if (!name) return;
+        const targetSchool = prompt('Trường mục tiêu:');
+        const targetScore = prompt('Điểm mục tiêu (VD: 25):');
+        const duration = prompt('Thời gian (tuần):');
+        currentUser.studyPlans.push({
+            name, targetSchool, targetScore: parseFloat(targetScore), duration: parseInt(duration),
+            tasks: [], progress: 0, createdAt: new Date().toISOString()
+        });
+        saveData();
+        renderPlansList();
+    };
+
+    window.deletePlan = (idx) => {
+        if (confirm('Xóa kế hoạch?')) currentUser.studyPlans.splice(idx,1);
+        saveData();
+        renderPlansList();
+    };
+
+    window.viewPlanDetail = (idx) => {
+        const plan = currentUser.studyPlans[idx];
+        const profile = currentUser.profile;
+        let insight = "";
+        if (profile && profile.academic) {
+            const gap = plan.targetScore - (profile.predictScore || 22);
+            insight = gap > 3 ? `⚠️ Bạn còn cách mục tiêu ${gap} điểm. Cần tập trung môn Toán, Văn, Anh.` : "Bạn đang đi đúng hướng, duy trì nhịp độ học tập.";
+        }
+        document.getElementById('modalContent').innerHTML = `
+            <h3>${plan.name}</h3>
+            <p><strong>Trường mục tiêu:</strong> ${plan.targetSchool}</p>
+            <p><strong>Điểm cần đạt:</strong> ${plan.targetScore}</p>
+            <p><strong>Thời gian:</strong> ${plan.duration} tuần</p>
+            <p><strong>Gợi ý:</strong> ${insight || "Hãy phân bổ thời gian học đều các môn"}</p>
+            <button class="btn-primary" onclick="closeModal()">Đóng</button>
+        `;
+        document.getElementById('modal').style.display = 'flex';
+    };
+
+    // ==================== HISTORY ====================
+    function renderHistory() {
+        const container = document.getElementById('historyTab');
+        const history = currentUser.history || { surveys: [], chats: [], viewedSchools: [] };
+        container.innerHTML = `
+            <div class="card"><h3><i class="fas fa-history"></i> Lịch sử hoạt động</h3>
+            <h4>📋 Khảo sát đã làm: ${history.surveys.length}</h4>
+            <h4>💬 Tin nhắn đã gửi: ${history.chats.filter(c=>c.sender==='user').length}</h4>
+            <h4>🏫 Trường đã xem: ${history.viewedSchools.length}</h4>
+            <details><summary>Xem chi tiết trường đã xem</summary>${history.viewedSchools.slice(-5).map(s=>`<p>${s.name} - ${new Date(s.time).toLocaleString()}</p>`).join('')}</details>
+            </div>
+        `;
+    }
+
+    // ==================== SCHOOLS LIST ====================
+    function renderSchools() {
+        const container = document.getElementById('schoolsTab');
+        container.innerHTML = `<div class="card"><h3><i class="fas fa-school"></i> Danh sách trường THPT Hà Nội</h3><div class="school-grid">${SCHOOLS.map(s => renderSchoolCard(s, true)).join('')}</div></div>`;
+    }
+
+    // ==================== UI NAVIGATION ====================
+    function renderCurrentTab() {
+        const activeTab = document.querySelector('.tab-btn.active')?.dataset.tab;
+        if (activeTab === 'test') renderSurvey();
+        else if (activeTab === 'result') renderResult();
+        else if (activeTab === 'chat') renderChat();
+        else if (activeTab === 'schools') renderSchools();
+        else if (activeTab === 'planner') renderPlanner();
+        else if (activeTab === 'history') renderHistory();
+        else document.getElementById('homeTab').classList.add('active');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            const tabId = btn.dataset.tab + 'Tab';
+            document.getElementById(tabId).classList.add('active');
+            renderCurrentTab();
+        });
+    });
+
+    // ==================== DIAGNOSTICS ====================
+    function runDiagnostics() {
+        try {
+            if (!SCHOOLS || SCHOOLS.length === 0) throw new Error('No schools');
+            if (typeof calculateMatchScore !== 'function') throw new Error('AI Engine broken');
+            console.log('✅ System OK');
+        } catch(e) { console.error('Diagnostic Error:', e); alert('Có lỗi hệ thống, tải lại trang'); }
+    }
+
+    // INIT
+    renderAuth();
+    runDiagnostics();
+    // Set default active tab
+    document.querySelector('.tab-btn').classList.add('active');
+    document.getElementById('homeTab').classList.add('active');
+</script>
+</body>
+</html>
